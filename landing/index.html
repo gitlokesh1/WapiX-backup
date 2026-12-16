@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WapiX — WhatsApp Automation Gateway</title>
+<meta name="description" content="Link your WhatsApp number and send and receive messages from your own software through a REST API and webhooks.">
+<meta name="theme-color" content="#0b2a30">
+<link rel="icon" type="image/png" href="/landing/favicon.png">
+<style>
+  :root{
+    --ink:#0b2a30; --primary:#0e7c86; --primary-dark:#0a6670;
+    --primary-soft:#e3f2f3; --accent:#e8a33d; --bg:#f4f7f7; --border:#dbe4e7;
+    --text:#16282d; --muted:#5c6f76;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;color:var(--text);line-height:1.6;background:#fff;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+  a{color:var(--primary)}
+
+  header{position:sticky;top:0;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);z-index:30}
+  header .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:12px;padding-bottom:12px;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+  .brand-logo{height:30px;width:auto;display:block}
+  .brand .brand-text{display:flex;flex-direction:column;white-space:nowrap}
+  .brand .name{font-size:19px;font-weight:750;letter-spacing:-.01em;line-height:1.1}
+  .brand .tag{font-size:11px;color:var(--muted);line-height:1.2}
+  nav{display:flex;align-items:center;gap:24px}
+  nav a{color:#33484f;text-decoration:none;font-size:14.5px;font-weight:550}
+  nav a:hover{color:var(--primary)}
+  .btn{display:inline-block;background:var(--primary);color:#fff;padding:11px 22px;border-radius:9px;text-decoration:none;font-weight:650;font-size:15px;border:1px solid var(--primary);position:relative;overflow:hidden;transition:transform .16s ease,background-color .2s ease,border-color .2s ease,color .2s ease}
+  .btn.wx-pressed{transform:scale(.98)}
+  .wx-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.34);pointer-events:none;transform:scale(0);animation:wx-ripple-grow .55s ease-out forwards}
+  @keyframes wx-ripple-grow{to{transform:scale(1);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.btn{transition:none}.btn.wx-pressed{transform:none}.wx-ripple{animation:none;opacity:0}}
+  .btn:hover{background:var(--primary-dark)}
+  nav .btn{padding:9px 18px;color:#fff}
+  .lang-menu{position:relative;flex:none}
+  .lang-btn{display:flex;align-items:center;gap:18px;font:inherit;font-size:14.5px;font-weight:550;color:#33484f;background:#fff;border:1px solid var(--border);border-radius:9px;padding:8px 12px 8px 14px;cursor:pointer;position:relative;overflow:hidden;min-width:128px;justify-content:space-between;transition:transform .16s ease,border-color .2s ease,box-shadow .2s ease}
+  .lang-btn:hover{border-color:var(--primary)}
+  .lang-btn.wx-pressed{transform:scale(.98)}
+  .lang-btn:focus-visible{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(14,124,134,.18)}
+  .lang-menu.open .lang-btn{border-color:var(--primary);box-shadow:0 0 0 3px rgba(14,124,134,.14)}
+  .lang-btn svg{flex:none;color:#7d929a}
+  .lang-btn .wx-ripple,.lang-opt .wx-ripple{background:rgba(14,124,134,.24)}
+  .lang-list{position:absolute;top:calc(100% + 6px);right:0;min-width:100%;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 16px 36px -14px rgba(11,42,48,.3);padding:5px;z-index:40;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+  .lang-menu.open .lang-list{opacity:1;transform:none;pointer-events:auto}
+  .lang-opt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;font-size:15px;font-weight:550;color:var(--text);background:none;border:0;border-radius:7px;padding:9px 13px;cursor:pointer;position:relative;overflow:hidden;white-space:nowrap;transition:transform .16s ease,background-color .15s ease}
+  .lang-opt svg{flex:none;width:16px;height:16px;color:#5c7a81}
+  .lang-opt .lang-name{flex:1}
+  .lang-opt[aria-selected="true"]::after{content:"✓";flex:none;margin-left:12px;color:var(--primary);font-weight:700}
+  .lang-opt:hover{background:#eef5f6}
+  .lang-opt.wx-pressed{transform:scale(.98)}
+  .lang-opt[aria-selected="true"]{background:#c3d8da;font-weight:650}
+  @media (prefers-reduced-motion:reduce){.lang-btn,.lang-opt,.lang-list{transition:none}.lang-btn.wx-pressed,.lang-opt.wx-pressed{transform:none}}
+
+  /* Hero */
+  .hero{background:#eef4f4;border-bottom:1px solid #dde8ea}
+  .hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:52px;align-items:center;padding-top:60px;padding-bottom:64px}
+  h1{font-size:clamp(31px,4.4vw,47px);line-height:1.16;letter-spacing:-.02em;color:var(--ink);margin-bottom:17px}
+  h1 .accent-word{color:var(--primary)}
+  .hero p.lead{font-size:clamp(15.5px,1.9vw,17.5px);color:#42565e;max-width:540px;margin-bottom:26px}
+  .hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+
+  /* Hero right column: what linking a number actually needs. */
+  .start-card{border:1px solid #cfdde0;border-radius:14px;background:#fff;padding:26px 28px 8px}
+  .start-card h2{font-size:19px;margin-bottom:4px}
+  .start-card .start-sub{color:var(--muted);font-size:14px;margin-bottom:10px}
+  .start-card dl div{padding:13px 0;border-top:1px solid #edf2f3}
+  .start-card dt{color:var(--ink);font-weight:650;font-size:15px}
+  .start-card dd{color:var(--muted);font-size:14px;margin-top:2px}
+  .start-card .start-note{color:#42565e;font-size:13.5px;padding:13px 0 18px;border-top:1px solid #edf2f3}
+
+  section{padding:58px 0}
+  section.compact{padding:42px 0}
+  section.alt{background:var(--bg)}
+  h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.015em;color:var(--ink);line-height:1.22;margin-bottom:12px}
+  .sub{color:var(--muted);font-size:15.5px;max-width:620px}
+
+  .feat .sub{max-width:680px;margin-bottom:34px}
+  .feat-rows{display:grid;grid-template-columns:1.15fr .85fr;column-gap:52px;border-top:1px solid var(--border)}
+  .feat-row{padding:22px 4px;border-bottom:1px solid var(--border)}
+  .feat-row.lead{grid-column:1/-1;padding:26px 4px 24px}
+  .feat-row.lead h3{font-size:20px}
+  .feat-row.lead p{font-size:15.5px;max-width:760px}
+  .feat-row.tail{grid-column:1/-1;border-bottom:0;padding-bottom:2px}
+  .feat-row h3{color:var(--ink);font-size:16.5px;margin-bottom:5px;letter-spacing:-.01em;border-left:3px solid var(--accent);padding-left:10px}
+  .feat-row p{color:var(--muted);font-size:14.5px;max-width:560px}
+
+  .why{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:start}
+  .why-list{list-style:none;margin-top:8px}
+  .why-list li{padding:16px 0 16px 14px;border-bottom:1px solid #e2ebec;border-left:3px solid var(--primary-soft)}
+  .why-list li:last-child{border-bottom:0}
+  .why-list b{color:var(--ink);display:block;font-size:15px}
+  .why-list p{color:var(--muted);font-size:14px}
+  .note-card{background:#eef4f4;border:1px solid #dde8ea;color:#42565e;border-radius:16px;padding:28px}
+  .note-card h3{color:var(--ink);font-size:18px;margin-bottom:10px;line-height:1.35}
+  .note-card p{font-size:14.5px;margin-bottom:10px}
+  .note-card a{font-weight:650;text-decoration:none}
+  .note-card a:hover{text-decoration:underline}
+
+  .steps{max-width:780px;margin-top:26px}
+  .step{padding:18px 0 18px 44px;position:relative;border-top:1px solid var(--border)}
+  .step:last-child{border-bottom:1px solid var(--border)}
+  .step .num{position:absolute;left:2px;top:17px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;font-weight:700;color:var(--primary-dark)}
+  .step h3{color:var(--ink);font-size:16.5px;margin-bottom:5px}
+  .step p{color:var(--muted);font-size:14.5px;max-width:640px}
+
+  .plan-table{width:100%;border-collapse:collapse;margin-top:34px;background:#fff;border:1px solid var(--border);font-size:15px}
+  .plan-table th{text-align:left;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:13px 16px;border-bottom:1px solid var(--border)}
+  .plan-table td{padding:15px 16px;border-bottom:1px solid #edf2f3;color:#33484f;vertical-align:top}
+  .plan-table tr:last-child td{border-bottom:0}
+  .plan-table td b{color:var(--ink)}
+
+  .faq{max-width:820px;margin-top:34px;border-top:1px solid var(--border)}
+  .faq details{border-bottom:1px solid var(--border)}
+  .faq summary{cursor:pointer;list-style:none;padding:19px 34px 19px 2px;font-weight:650;color:var(--ink);font-size:15.5px;position:relative}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";position:absolute;right:6px;top:16px;font-size:20px;color:var(--primary);font-weight:500}
+  .faq details[open] summary::after{content:"–"}
+  .faq details p{color:var(--muted);font-size:14.5px;padding:0 2px 20px;max-width:720px}
+
+  .warning{border-left:3px solid #b3372c;background:#fdf3f2;padding:14px 18px;color:#5a2b26;font-size:14.5px;font-weight:650;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;max-width:820px;line-height:1.75;margin-top:36px}
+  .warning strong{color:#a02c22}
+
+  footer{background:#f7fafa;border-top:1px solid var(--border);color:var(--muted);padding:52px 0 34px;font-size:14px}
+  footer .cols{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:36px;margin-bottom:36px}
+  footer .brand .name{color:var(--ink)}
+  footer .brand .tag{color:var(--muted)}
+  footer p{margin-top:14px;max-width:340px;line-height:1.6}
+  footer h4{color:var(--ink);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px}
+  footer ul{list-style:none}
+  footer li{margin-bottom:9px}
+  footer a{color:#33484f;text-decoration:none}
+  footer a:hover{color:var(--primary)}
+  footer .bottom{border-top:1px solid var(--border);padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px}
+
+  @media (max-width:920px){
+    .hero .wrap{grid-template-columns:1fr;gap:38px;padding-top:44px;padding-bottom:50px}
+    .why{grid-template-columns:1fr;gap:30px}
+    .feat-rows{grid-template-columns:1fr}
+    .feat-row.lead,.feat-row.tail{grid-column:auto}
+    footer .cols{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    nav a:not(.btn){display:none}
+    header .wrap{gap:8px;padding-left:14px;padding-right:14px;padding-top:9px;padding-bottom:9px}
+    header .brand{gap:7px}
+    header .brand-logo{height:27px}
+    header .brand .name{font-size:16.5px}
+    header .brand .tag{font-size:10px}
+    nav{gap:8px}
+    nav .btn{padding:8px 11px;white-space:nowrap;font-size:14px}
+    .lang-btn{min-width:92px;padding:7px 9px;gap:8px}
+    section{padding:48px 0}
+    .start-card{padding:22px 20px 4px}
+    footer .cols{grid-template-columns:1fr}
+  }
+  /* Small phones (360px): shrink logo, language button and CTA
+     so the header stays on one line without clipping. */
+  @media (max-width:420px){
+    header .wrap{gap:6px;padding-left:10px;padding-right:10px}
+    header .brand{gap:6px}
+    header .brand-logo{height:25px}
+    header .brand .name{font-size:15.5px}
+    header .brand .tag{font-size:9.5px;letter-spacing:-.01em}
+    nav{gap:6px}
+    .lang-btn{min-width:0;padding:6px 8px;gap:5px;font-size:13px}
+    .lang-btn svg{width:14px;height:14px}
+    nav .btn{padding:7px 9px;font-size:13px}
+  }
+
+  .feat-row h3{border-left-color:var(--primary)}
+  .faq summary:hover{color:var(--primary-dark)}
+  footer h4{color:var(--primary-dark)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/">
+      <span class="brand-text"><img class="brand-logo" src="/landing/logo.png" alt="WapiX"><span class="tag">WhatsApp Gateway</span></span>
+    </a>
+    <nav>
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#plan" data-i18n="nav.plans">Plans</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      <a href="/docs" data-i18n="nav.apiDocs">API Docs</a>
+      <div class="lang-menu" id="langMenu">
+        <button type="button" class="lang-btn" id="langBtn" aria-label="Language" aria-haspopup="listbox" aria-expanded="false">
+          <span id="langBtnLabel">English</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+        </button>
+        <div class="lang-list" id="langList" role="listbox" aria-label="Language">
+          <button type="button" class="lang-opt" role="option" data-lang="en" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-name">English</span></button>
+          <button type="button" class="lang-opt" role="option" data-lang="hi" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-name">हिन्दी</span></button>
+          <button type="button" class="lang-opt" role="option" data-lang="zh" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-name">中文</span></button>
+        </div>
+      </div>
+      <a class="btn" href="/dashboard" data-i18n="nav.openDashboard">Open dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <h1 data-i18n-html="hero.title">Send WhatsApp messages from <span class="accent-word">the software you already use</span></h1>
+      <p class="lead" data-i18n="hero.lead">Link your number with a QR code or pairing code. Your billing, CRM or shop software can then send and receive messages through the REST API. Chats also open inside the dashboard.</p>
+      <div class="cta">
+        <a class="btn" href="/dashboard" data-i18n="hero.cta">Create your account</a>
+      </div>
+    </div>
+
+    <div class="start-card">
+      <h2 data-i18n="start.title">Before you start</h2>
+      <p class="start-sub" data-i18n="start.sub">What you need to link a number.</p>
+      <dl>
+        <div><dt data-i18n="start.n1.title">A WhatsApp number you control</dt>
+        <dd data-i18n="start.n1.text">Your shop or business number works as it is — linking does not change the number, and the phone app keeps working.</dd></div>
+        <div><dt data-i18n="start.n2.title">Software that can call a REST API</dt>
+        <dd data-i18n="start.n2.text">Billing, CRM, a website, or even a small script. If it can make an HTTPS request, it can send through WapiX.</dd></div>
+        <div><dt data-i18n="start.n3.title">A webhook URL, if you want replies back</dt>
+        <dd data-i18n="start.n3.text">Optional. Without one you can still send, and read chats in Virtual WhatsApp inside the dashboard.</dd></div>
+      </dl>
+      <p class="start-note" data-i18n="start.note">No server of your own is needed for the hosted service. Prefer to keep data on your machine? The same WapiX installs with Docker.</p>
+    </div>
+  </div>
+</div>
+
+
+<section id="features">
+  <div class="wrap feat">
+    <div>
+      <h2 data-i18n="features.title">What WapiX does</h2>
+      <p class="sub" data-i18n="features.sub">Sending is only part of it. WapiX also watches the connection, so a technical glitch does not quietly break your link, and failures come with a reason you can act on.</p>
+    </div>
+    <div class="feat-rows">
+      <div class="feat-row lead">
+        <div><h3 data-i18n="features.f1.title">Session safety, inside the library</h3>
+        <p data-i18n="features.f1.text">Three fixes at the protocol level: a false logout right after reconnect does not erase the session, the session survives locks and checkpoints, and app-state glitches do not cut the whole link.</p></div>
+      </div>
+      <div class="feat-row">
+        <div><h3 data-i18n="features.f2.title">Virtual WhatsApp in the dashboard</h3>
+        <p data-i18n="features.f2.text">Open any linked number and chat like WhatsApp — text, photo, video, document and voice notes, with incoming messages appearing on their own. No need to pick up the phone for every reply.</p></div>
+      </div>
+      <div class="feat-row">
+        <div><h3 data-i18n="features.f3.title">REST API and signed webhooks</h3>
+        <p data-i18n="features.f3.text">Send text, media, group messages and status from your own system. Replies, delivery status, disconnects and restrictions come back as signed webhooks, each with its own event ID so duplicates are easy to spot.</p></div>
+      </div>
+      <div class="feat-row">
+        <div><h3 data-i18n="features.f4.title">A queue you can inspect</h3>
+        <p data-i18n="features.f4.text">Messages go out through a rate-controlled queue. The Messages page shows usage and the full log — queued, sent, failed with the reason — and lets you cancel or retry a message.</p></div>
+      </div>
+      <div class="feat-row">
+        <div><h3 data-i18n="features.f5.title">Groups and number checks</h3>
+        <p data-i18n="features.f5.text">Create groups, add or remove members, share invite links, and check whether a number is on WhatsApp before you message it — up to a hundred numbers at a time.</p></div>
+      </div>
+      <div class="feat-row tail">
+        <div><h3 data-i18n="features.f6.title">Hosted, or on your own server</h3>
+        <p data-i18n="features.f6.text">Use our hosted service, or install WapiX with Docker on your own server and keep the data with you. The dashboard and API are the same either way.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt compact">
+  <div class="wrap why">
+    <div>
+      <h2 data-i18n="why.title">Failures show their reason</h2>
+      <ul class="why-list">
+        <li><div><b data-i18n="why.w1.title">If WhatsApp restricts the number</b>
+          <p data-i18n="why.w1.text">The dashboard shows that the number is restricted, why, and when it is expected to lift — instead of messages simply stopping.</p></div></li>
+        <li><div><b data-i18n="why.w2.title">If the connection drops</b>
+          <p data-i18n="why.w2.text">WapiX reconnects on its own with backoff, and your system gets a webhook. Queued messages wait instead of burning their retries while the number is offline.</p></div></li>
+        <li><div><b data-i18n="why.w3.title">If a message fails</b>
+          <p data-i18n="why.w3.text">The log keeps the failure reason for every message. Retry it from the dashboard, or replay a failed webhook delivery to your server.</p></div></li>
+      </ul>
+    </div>
+    <div class="note-card">
+      <h3 data-i18n="why.card.title">API reference</h3>
+      <p data-i18n="why.card.text">Every endpoint is documented, with examples you can try from the page. English, हिन्दी and 中文.</p>
+      <a href="/docs" data-i18n="why.card.link">Open the reference →</a>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2 data-i18n="how.title">Linking a number</h2>
+    <div class="steps">
+      <div class="step"><div class="num">1</div>
+        <h3 data-i18n="how.s1.title">Link your number</h3>
+        <p data-i18n="how.s1.text">Create an instance in the dashboard, then scan the QR code with your phone or enter the pairing code. The number connects as a companion device, like WhatsApp Web.</p></div>
+      <div class="step"><div class="num">2</div>
+        <h3 data-i18n="how.s2.title">Create an API key</h3>
+        <p data-i18n="how.s2.text">Make a key in the dashboard and put it in your software. Keys can be limited to a single number, and you can see when each key was last used.</p></div>
+      <div class="step"><div class="num">3</div>
+        <h3 data-i18n="how.s3.title">Send, and listen</h3>
+        <p data-i18n="how.s3.text">Post a message to the API; it goes out through the queue. Set a webhook URL and replies and status updates arrive at your server as they happen.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="plan">
+  <div class="wrap">
+    <h2 data-i18n="plans.title">Same features on every plan</h2>
+    <p class="sub" data-i18n="plans.sub">Plans differ only in how many numbers you can link. Pricing will be announced soon — create an account on the dashboard to get started.</p>
+    <table class="plan-table">
+      <thead><tr><th data-i18n="plans.colPlan">Plan</th><th data-i18n="plans.colNumbers">Linked numbers</th><th data-i18n="plans.colIncluded">Included</th></tr></thead>
+      <tbody>
+        <tr><td><b>Starter</b></td><td>1</td><td data-i18n="plans.included" rowspan="3">REST API and webhooks, Virtual WhatsApp chat, media, groups, status, Special Features batches, message log and usage</td></tr>
+        <tr><td><b>Growth</b></td><td>5</td></tr>
+        <tr><td><b>Business</b></td><td>20</td></tr>
+      </tbody>
+    </table>
+    <p class="sub" style="margin-top:20px" data-i18n-html="plans.more">Need more than 20 numbers? Write to <a href="mailto:88task@win777.sbs">88task@win777.sbs</a> and we will set a custom limit for your account.</p>
+  </div>
+</section>
+
+<section id="faq" class="alt">
+  <div class="wrap">
+    <h2 data-i18n="faq.title">Questions people ask before linking</h2>
+    <div class="faq">
+      <details>
+        <summary data-i18n="faq.q1">Is this the official WhatsApp Business API?</summary>
+        <p data-i18n="faq.a1">No. WapiX links your existing number as a companion device, the same way WhatsApp Web does. That means no template approval and your normal number keeps working — but it also carries the ban risk explained below. If you need the official platform, use a Meta Business Solution Provider instead.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q2">Does my phone need to stay online?</summary>
+        <p data-i18n="faq.a2">Not for every message — the linked session runs on the server. WhatsApp still expects the primary phone to come online from time to time, so keep the phone active and do not leave the number unused for weeks.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q3">Can I read and reply to chats without the API?</summary>
+        <p data-i18n="faq.a3">Yes. Virtual WhatsApp inside the dashboard shows your chats and lets you reply with text, photos, documents and voice notes. Chats start from when the number is linked; older history is not pulled in.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q4">Can I run WapiX on my own server?</summary>
+        <p data-i18n="faq.a4">Yes, with Docker and your own PostgreSQL database. Self-hosting keeps message data on your machine; the hosted service is there if you would rather not run a server.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q5">What does it cost?</summary>
+        <p data-i18n="faq.a5">Pricing will be announced soon. Plans differ only in how many numbers you can link — 1, 5 or 20, with custom limits above that. Write to 88task@win777.sbs if you need something larger.</p>
+      </details>
+    </div>
+    <div class="warning" data-i18n-html="warning">
+      <strong>Ban risk.</strong> WapiX does not run on WhatsApp’s official Business Platform; it links your number as a companion device. WhatsApp’s rules prohibit bulk/auto-messaging, and linking with an unofficial app carries a warning of temporary or permanent ban. <strong>WhatsApp can restrict or ban any number at any time, and that is not in our hands.</strong> We protect the session from technical glitches and show the reason clearly if a restriction is applied — but we do not promise a ban will never happen. Only message people who have given you permission.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="/">
+          <span class="brand-text"><img class="brand-logo" src="/landing/logo.png" alt="WapiX"><span class="tag">WhatsApp Gateway</span></span>
+        </a>
+        <p data-i18n="footer.about">WhatsApp gateway for your own software: REST API, webhooks and a dashboard.</p>
+        <p>88Task Technology Private Limited<br>Near 412 Sector, Mathili, Malkangiri,<br>Odisha 764044, India<br><a href="mailto:88task@win777.sbs">88task@win777.sbs</a></p>
+      </div>
+      <div>
+        <h4 data-i18n="footer.product">Product</h4>
+        <ul>
+          <li><a href="#features" data-i18n="nav.features">Features</a></li>
+          <li><a href="#how" data-i18n="nav.how">How it works</a></li>
+          <li><a href="#plan" data-i18n="nav.plans">Plans</a></li>
+          <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
+          <li><a href="/dashboard" data-i18n="footer.dashboard">Dashboard</a></li>
+          <li><a href="/docs" data-i18n="nav.apiDocs">API Docs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="footer.legal">Legal</h4>
+        <ul>
+          <li><a href="/landing/legal/terms.html">Terms and Conditions</a></li>
+          <li><a href="/landing/legal/privacy-policy.html">Privacy Policy</a></li>
+          <li><a href="/landing/legal/refund-policy.html">Refund Policy</a></li>
+          <li><a href="/landing/legal/cookie-policy.html">Cookie Policy</a></li>
+          <li><a href="/landing/legal/acceptable-use.html">Acceptable Use</a></li>
+          <li><a href="/landing/legal/disclaimer.html">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom">
+      <span>© 2026 88Task Technology Private Limited</span>
+    </div>
+  </div>
+</footer>
+<script>
+// Landing language: English, हिन्दी, 中文. The choice is shared
+// with the dashboard (wapix_lang), so it carries over there.
+(function () {
+  var DICT = {
+    en: {
+      'nav.features': 'Features', 'nav.how': 'How it works', 'nav.plans': 'Plans',
+      'nav.faq': 'FAQ', 'nav.openDashboard': 'Open dashboard', 'nav.apiDocs': 'API Docs',
+      'hero.cta': 'Create your account', 'hero.title': 'Send WhatsApp messages from <span class="accent-word">the software you already use</span>',
+      'hero.lead': 'Link your number with a QR code or pairing code. Your billing, CRM or shop software can then send and receive messages through the REST API. Chats also open inside the dashboard.',
+      'start.title': 'Before you start',
+      'start.sub': 'What you need to link a number.',
+      'start.n1.title': 'A WhatsApp number you control',
+      'start.n1.text': 'Your shop or business number works as it is — linking does not change the number, and the phone app keeps working.',
+      'start.n2.title': 'Software that can call a REST API',
+      'start.n2.text': 'Billing, CRM, a website, or even a small script. If it can make an HTTPS request, it can send through WapiX.',
+      'start.n3.title': 'A webhook URL, if you want replies back',
+      'start.n3.text': 'Optional. Without one you can still send, and read chats in Virtual WhatsApp inside the dashboard.',
+      'start.note': 'No server of your own is needed for the hosted service. Prefer to keep data on your machine? The same WapiX installs with Docker.',
+      'features.title': 'What WapiX does',
+      'features.sub': 'Sending is only part of it. WapiX also watches the connection, so a technical glitch does not quietly break your link, and failures come with a reason you can act on.',
+      'features.f1.title': 'Session safety, inside the library',
+      'features.f1.text': 'Three fixes at the protocol level: a false logout right after reconnect does not erase the session, the session survives locks and checkpoints, and app-state glitches do not cut the whole link.',
+      'features.f2.title': 'Virtual WhatsApp in the dashboard',
+      'features.f2.text': 'Open any linked number and chat like WhatsApp — text, photo, video, document and voice notes, with incoming messages appearing on their own. No need to pick up the phone for every reply.',
+      'features.f3.title': 'REST API and signed webhooks',
+      'features.f3.text': 'Send text, media, group messages and status from your own system. Replies, delivery status, disconnects and restrictions come back as signed webhooks, each with its own event ID so duplicates are easy to spot.',
+      'features.f4.title': 'A queue you can inspect',
+      'features.f4.text': 'Messages go out through a rate-controlled queue. The Messages page shows usage and the full log — queued, sent, failed with the reason — and lets you cancel or retry a message.',
+      'features.f5.title': 'Groups and number checks',
+      'features.f5.text': 'Create groups, add or remove members, share invite links, and check whether a number is on WhatsApp before you message it — up to a hundred numbers at a time.',
+      'features.f6.title': 'Hosted, or on your own server',
+      'features.f6.text': 'Use our hosted service, or install WapiX with Docker on your own server and keep the data with you. The dashboard and API are the same either way.',
+      'why.title': 'Failures show their reason',
+      'why.w1.title': 'If WhatsApp restricts the number',
+      'why.w1.text': 'The dashboard shows that the number is restricted, why, and when it is expected to lift — instead of messages simply stopping.',
+      'why.w2.title': 'If the connection drops',
+      'why.w2.text': 'WapiX reconnects on its own with backoff, and your system gets a webhook. Queued messages wait instead of burning their retries while the number is offline.',
+      'why.w3.title': 'If a message fails',
+      'why.w3.text': 'The log keeps the failure reason for every message. Retry it from the dashboard, or replay a failed webhook delivery to your server.',
+      'why.card.title': 'API reference',
+      'why.card.text': 'Every endpoint is documented, with examples you can try from the page. English, हिन्दी and 中文.',
+      'why.card.link': 'Open the reference →',
+      'how.title': 'Linking a number',
+      'how.s1.title': 'Link your number',
+      'how.s1.text': 'Create an instance in the dashboard, then scan the QR code with your phone or enter the pairing code. The number connects as a companion device, like WhatsApp Web.',
+      'how.s2.title': 'Create an API key',
+      'how.s2.text': 'Make a key in the dashboard and put it in your software. Keys can be limited to a single number, and you can see when each key was last used.',
+      'how.s3.title': 'Send, and listen',
+      'how.s3.text': 'Post a message to the API; it goes out through the queue. Set a webhook URL and replies and status updates arrive at your server as they happen.',
+      'plans.title': 'Same features on every plan',
+      'plans.sub': 'Plans differ only in how many numbers you can link. Pricing will be announced soon — create an account on the dashboard to get started.',
+      'plans.colPlan': 'Plan', 'plans.colNumbers': 'Linked numbers', 'plans.colIncluded': 'Included',
+      'plans.included': 'REST API and webhooks, Virtual WhatsApp chat, media, groups, status, Special Features batches, message log and usage',
+      'plans.more': 'Need more than 20 numbers? Write to <a href="mailto:88task@win777.sbs">88task@win777.sbs</a> and we will set a custom limit for your account.',
+      'faq.title': 'Questions people ask before linking',
+      'faq.q1': 'Is this the official WhatsApp Business API?',
+      'faq.a1': 'No. WapiX links your existing number as a companion device, the same way WhatsApp Web does. That means no template approval and your normal number keeps working — but it also carries the ban risk explained below. If you need the official platform, use a Meta Business Solution Provider instead.',
+      'faq.q2': 'Does my phone need to stay online?',
+      'faq.a2': 'Not for every message — the linked session runs on the server. WhatsApp still expects the primary phone to come online from time to time, so keep the phone active and do not leave the number unused for weeks.',
+      'faq.q3': 'Can I read and reply to chats without the API?',
+      'faq.a3': 'Yes. Virtual WhatsApp inside the dashboard shows your chats and lets you reply with text, photos, documents and voice notes. Chats start from when the number is linked; older history is not pulled in.',
+      'faq.q4': 'Can I run WapiX on my own server?',
+      'faq.a4': 'Yes, with Docker and your own PostgreSQL database. Self-hosting keeps message data on your machine; the hosted service is there if you would rather not run a server.',
+      'faq.q5': 'What does it cost?',
+      'faq.a5': 'Pricing will be announced soon. Plans differ only in how many numbers you can link — 1, 5 or 20, with custom limits above that. Write to 88task@win777.sbs if you need something larger.',
+      'warning': '<strong>Ban risk.</strong> WapiX does not run on WhatsApp’s official Business Platform; it links your number as a companion device. WhatsApp’s rules prohibit bulk/auto-messaging, and linking with an unofficial app carries a warning of temporary or permanent ban. <strong>WhatsApp can restrict or ban any number at any time, and that is not in our hands.</strong> We protect the session from technical glitches and show the reason clearly if a restriction is applied — but we do not promise a ban will never happen. Only message people who have given you permission.',
+      'footer.product': 'Product',
+      'footer.about': 'WhatsApp gateway for your own software: REST API, webhooks and a dashboard.',
+      'footer.dashboard': 'Dashboard', 'footer.legal': 'Legal'
+    },
+    hi: {
+      'nav.features': 'सुविधाएँ', 'nav.how': 'कैसे चलता है', 'nav.plans': 'प्लान',
+      'nav.faq': 'सवाल-जवाब', 'nav.openDashboard': 'डैशबोर्ड खोलें', 'nav.apiDocs': 'API दस्तावेज़',
+      'hero.cta': 'खाता बनाएँ', 'hero.title': 'WhatsApp संदेश भेजें <span class="accent-word">अपने मौजूदा सॉफ़्टवेयर से</span>',
+      'hero.lead': 'नंबर QR कोड या पेयरिंग कोड से लिंक करें। फिर आपका बिलिंग, CRM या दुकान का सॉफ़्टवेयर REST API से संदेश भेज और पा सकेगा। चैट डैशबोर्ड के अंदर भी खुलती है।',
+      'start.title': 'शुरू करने से पहले',
+      'start.sub': 'नंबर लिंक करने के लिए क्या चाहिए।',
+      'start.n1.title': 'आपके नियंत्रण वाला WhatsApp नंबर',
+      'start.n1.text': 'दुकान या व्यवसाय का नंबर जैसा है वैसा चलेगा — लिंक करने से नंबर नहीं बदलता, और फ़ोन ऐप भी चलता रहता है।',
+      'start.n2.title': 'REST API बुला सकने वाला सॉफ़्टवेयर',
+      'start.n2.text': 'बिलिंग, CRM, वेबसाइट, या छोटी-सी स्क्रिप्ट भी। जो HTTPS अनुरोध भेज सके, वह WapiX से संदेश भेज सकेगा।',
+      'start.n3.title': 'जवाब वापस चाहिए तो वेबहुक URL',
+      'start.n3.text': 'वैकल्पिक है। इसके बिना भी भेज सकते हैं, और चैट डैशबोर्ड के अंदर Virtual WhatsApp में पढ़ सकते हैं।',
+      'start.note': 'होस्टेड सेवा के लिए अपना सर्वर नहीं चाहिए। डेटा अपनी मशीन पर रखना हो तो वही WapiX Docker से लग जाता है।',
+      'features.title': 'WapiX क्या करता है',
+      'features.sub': 'भेजना काम का एक हिस्सा है। WapiX कनेक्शन पर भी नज़र रखता है, ताकि तकनीकी गड़बड़ चुपचाप लिंक न तोड़ दे, और असफलता का कारण साफ़ दिखे।',
+      'features.f1.title': 'सेशन सुरक्षा, लाइब्रेरी के अंदर',
+      'features.f1.text': 'प्रोटोकॉल स्तर पर तीन इलाज: रीकनेक्ट के तुरंत बाद नकली लॉगआउट पर सेशन नहीं मिटता, लॉक और चेकपॉइंट पर सेशन बचा रहता है, और ऐप-स्टेट गड़बड़ पूरा लिंक नहीं काटती।',
+      'features.f2.title': 'डैशबोर्ड में Virtual WhatsApp',
+      'features.f2.text': 'कोई भी लिंक नंबर खोलकर WhatsApp जैसी चैट करें — टेक्स्ट, फ़ोटो, वीडियो, दस्तावेज़ और वॉइस नोट, आने वाले संदेश अपने आप दिखते हैं। हर जवाब के लिए फ़ोन उठाने की ज़रूरत नहीं।',
+      'features.f3.title': 'REST API और हस्ताक्षरित वेबहुक',
+      'features.f3.text': 'अपने सिस्टम से टेक्स्ट, मीडिया, समूह संदेश और स्टेटस भेजें। जवाब, डिलीवरी स्थिति, कनेक्शन कटना और रोक — सब हस्ताक्षरित वेबहुक से लौटता है, हर घटना की अपनी पहचान के साथ ताकि दोहराव आसानी से पकड़ा जाए।',
+      'features.f4.title': 'कतार, जिसे आप देख सकते हैं',
+      'features.f4.text': 'संदेश रफ़्तार-नियंत्रित कतार से जाते हैं। Messages पेज पर उपयोग और पूरा लॉग दिखता है — कतार में, भेजा गया, असफल कारण के साथ — और संदेश रद्द या दोबारा भेज सकते हैं।',
+      'features.f5.title': 'समूह और नंबर-जाँच',
+      'features.f5.text': 'समूह बनाएँ, सदस्य जोड़ें या हटाएँ, आमंत्रण लिंक साझा करें, और संदेश से पहले जाँचें कि नंबर WhatsApp पर है या नहीं — एक बार में सौ नंबर तक।',
+      'features.f6.title': 'होस्टेड, या अपने सर्वर पर',
+      'features.f6.text': 'हमारी होस्टेड सेवा लें, या Docker से WapiX अपने सर्वर पर लगाकर डेटा अपने पास रखें। डैशबोर्ड और API दोनों जगह एक जैसे हैं।',
+      'why.title': 'असफलता का कारण दिखता है',
+      'why.w1.title': 'WhatsApp रोक लगाए तो',
+      'why.w1.text': 'डैशबोर्ड दिखाता है कि नंबर पर रोक है, क्यों है, और कब खुलने की उम्मीद है — संदेश बस रुक नहीं जाते।',
+      'why.w2.title': 'कनेक्शन कट जाए तो',
+      'why.w2.text': 'WapiX अपने आप, बढ़ते अंतराल के साथ दोबारा जुड़ता है, और आपके सिस्टम को वेबहुक मिलता है। नंबर ऑफ़लाइन रहते कतार के संदेश इंतज़ार करते हैं, अपनी कोशिशें नहीं जलाते।',
+      'why.w3.title': 'संदेश असफल हो तो',
+      'why.w3.text': 'लॉग में हर संदेश की असफलता का कारण रहता है। डैशबोर्ड से दोबारा भेजें, या असफल वेबहुक डिलीवरी अपने सर्वर पर फिर चलाएँ।',
+      'why.card.title': 'API दस्तावेज़',
+      'why.card.text': 'हर एंडपॉइंट की जानकारी दी गई है, पेज से ही आज़माने वाले उदाहरणों के साथ। English, हिन्दी और 中文।',
+      'why.card.link': 'संदर्भ खोलें →',
+      'how.title': 'नंबर लिंक करना',
+      'how.s1.title': 'नंबर लिंक करें',
+      'how.s1.text': 'डैशबोर्ड में इंस्टेंस बनाएँ, फिर फ़ोन से QR कोड स्कैन करें या पेयरिंग कोड डालें। नंबर साथी डिवाइस की तरह जुड़ता है, WhatsApp Web की तरह।',
+      'how.s2.title': 'API कुंजी बनाएँ',
+      'how.s2.text': 'डैशबोर्ड से कुंजी बनाकर अपने सॉफ़्टवेयर में लगाएँ। कुंजी एक ही नंबर तक सीमित रख सकते हैं, और हर कुंजी कब आख़िरी बार इस्तेमाल हुई, यह भी दिखता है।',
+      'how.s3.title': 'भेजें, और ख़बर पाएँ',
+      'how.s3.text': 'API पर संदेश भेजें; वह कतार से निकलता है। वेबहुक URL लगाएँ और जवाब व स्थिति की ख़बर होते ही आपके सर्वर पर पहुँचेगी।',
+      'plans.title': 'हर प्लान में सुविधाएँ एक जैसी',
+      'plans.sub': 'अंतर सिर्फ़ इतना है कि कितने नंबर लिंक कर सकते हैं। कीमत जल्द घोषित होगी — शुरुआत के लिए डैशबोर्ड पर खाता बनाएँ।',
+      'plans.colPlan': 'प्लान', 'plans.colNumbers': 'लिंक नंबर', 'plans.colIncluded': 'शामिल है',
+      'plans.included': 'REST API और वेबहुक, Virtual WhatsApp चैट, मीडिया, समूह, स्टेटस, Special Features बैच, संदेश लॉग और उपयोग',
+      'plans.more': '20 से ज़्यादा नंबर चाहिए? <a href="mailto:88task@win777.sbs">88task@win777.sbs</a> पर लिखें, आपके खाते के लिए कस्टम सीमा तय कर देंगे।',
+      'faq.title': 'लिंक करने से पहले पूछे जाने वाले सवाल',
+      'faq.q1': 'क्या यह आधिकारिक WhatsApp Business API है?',
+      'faq.a1': 'नहीं। WapiX आपके मौजूदा नंबर को साथी डिवाइस की तरह लिंक करता है, जैसे WhatsApp Web करता है। इसलिए टेम्पलेट मंज़ूरी नहीं चाहिए और आपका सामान्य नंबर चलता रहता है — लेकिन नीचे बताया बैन का जोखिम भी साथ है। आधिकारिक प्लेटफ़ॉर्म चाहिए तो Meta Business Solution Provider लें।',
+      'faq.q2': 'क्या फ़ोन ऑनलाइन रखना होगा?',
+      'faq.a2': 'हर संदेश के लिए नहीं — लिंक सेशन सर्वर पर चलता है। WhatsApp फिर भी चाहता है कि मुख्य फ़ोन समय-समय पर ऑनलाइन आए, इसलिए फ़ोन सक्रिय रखें और नंबर हफ़्तों तक बेकार न छोड़ें।',
+      'faq.q3': 'API के बिना चैट पढ़कर जवाब दे सकते हैं?',
+      'faq.a3': 'हाँ। डैशबोर्ड के अंदर Virtual WhatsApp आपकी चैट दिखाता है और टेक्स्ट, फ़ोटो, दस्तावेज़ व वॉइस नोट से जवाब देने देता है। चैट नंबर लिंक होने के समय से शुरू होती है; पुराना इतिहास नहीं आता।',
+      'faq.q4': 'क्या WapiX अपने सर्वर पर चला सकते हैं?',
+      'faq.a4': 'हाँ, Docker और अपने PostgreSQL डेटाबेस के साथ। अपने सर्वर पर संदेश का डेटा आपकी मशीन पर रहता है; सर्वर न चलाना हो तो होस्टेड सेवा है।',
+      'faq.q5': 'कीमत क्या है?',
+      'faq.a5': 'कीमत जल्द घोषित होगी। प्लान में अंतर सिर्फ़ लिंक होने वाले नंबरों का है — 1, 5 या 20, उससे ऊपर कस्टम सीमा। बड़ा चाहिए तो 88task@win777.sbs पर लिखें।',
+      'warning': '<strong>बैन का जोखिम।</strong> WapiX WhatsApp के आधिकारिक Business Platform पर नहीं चलता; यह नंबर को WhatsApp Web की तरह लिंक करता है। WhatsApp के नियमों में बल्क/ऑटो-मैसेजिंग मना है, और अनाधिकारिक ऐप से लिंक करने पर अस्थायी या स्थायी बैन की चेतावनी है। <strong>WhatsApp कभी भी किसी नंबर पर रोक या बैन लगा सकता है, और यह हमारे हाथ में नहीं है।</strong> हम सेशन को तकनीकी गड़बड़ से बचाते हैं और रोक लगे तो कारण साफ़ दिखाते हैं — लेकिन बैन कभी नहीं लगेगा, यह वादा हम नहीं करते। सिर्फ़ उन्हीं लोगों को संदेश भेजें जिन्होंने आपको अनुमति दी हो।',
+      'footer.product': 'उत्पाद',
+      'footer.about': 'अपने सॉफ़्टवेयर के लिए WhatsApp गेटवे: REST API, वेबहुक और डैशबोर्ड।',
+      'footer.dashboard': 'डैशबोर्ड', 'footer.legal': 'कानूनी जानकारी'
+    },
+    zh: {
+      'nav.features': '功能', 'nav.how': '如何运作', 'nav.plans': '套餐',
+      'nav.faq': '常见问题', 'nav.openDashboard': '打开控制台', 'nav.apiDocs': 'API 文档',
+      'hero.cta': '创建账户', 'hero.title': '从<span class="accent-word">您已经在用的软件</span>发送 WhatsApp 消息',
+      'hero.lead': '用二维码或配对码连接号码。之后，您的计费、CRM 或店铺软件就能通过 REST API 发送和接收消息。聊天也能在控制台里打开。',
+      'start.title': '开始之前',
+      'start.sub': '连接号码需要准备的东西。',
+      'start.n1.title': '一个由您掌控的 WhatsApp 号码',
+      'start.n1.text': '店铺或业务号码照常使用 — 连接不会改变号码，手机应用也能继续用。',
+      'start.n2.title': '能调用 REST API 的软件',
+      'start.n2.text': '计费、CRM、网站，甚至一小段脚本。只要能发出 HTTPS 请求，就能通过 WapiX 发送。',
+      'start.n3.title': '想收到回复，需要一个 Webhook URL',
+      'start.n3.text': '可选。没有它也能发送，聊天可以在控制台里的 Virtual WhatsApp 中查看。',
+      'start.note': '托管服务不需要您自己的服务器。想把数据留在自己的机器上？同一个 WapiX 可以用 Docker 安装。',
+      'features.title': 'WapiX 能做什么',
+      'features.sub': '发送只是其中一部分。WapiX 还盯着连接本身，技术故障不会悄悄弄断连接，失败时也会给出可处理的原因。',
+      'features.f1.title': '会话安全，在库内部',
+      'features.f1.text': '协议层面的三重修复：重连后立即出现的误登出不会抹除会话，锁定和检查点时会话得以保留，应用状态故障不会切断整个连接。',
+      'features.f2.title': '控制台里的 Virtual WhatsApp',
+      'features.f2.text': '打开任一已连接号码，像 WhatsApp 一样聊天 — 文本、图片、视频、文档和语音，新消息自动出现。不必为每条回复拿起手机。',
+      'features.f3.title': 'REST API 与带签名的 Webhook',
+      'features.f3.text': '从您自己的系统发送文本、媒体、群消息和状态。回复、投递状态、断开和限制都以带签名的 Webhook 返回，每个事件有自己的 ID，重复很容易发现。',
+      'features.f4.title': '看得见的队列',
+      'features.f4.text': '消息经有速率控制的队列发出。消息页面显示用量和完整日志 — 排队中、已发送、失败及原因 — 还可以取消或重试一条消息。',
+      'features.f5.title': '群组与号码检查',
+      'features.f5.text': '创建群组、添加或移除成员、分享邀请链接，并在发消息前检查号码是否在 WhatsApp 上 — 一次最多一百个号码。',
+      'features.f6.title': '托管，或装在自己的服务器',
+      'features.f6.text': '使用我们的托管服务，或用 Docker 把 WapiX 装在自己的服务器上，数据留在您手里。两种方式的控制台和 API 相同。',
+      'why.title': '失败时能看到原因',
+      'why.w1.title': '号码被限制时',
+      'why.w1.text': '控制台会显示号码被限制、原因，以及预计解除的时间 — 而不是消息就这样停下来。',
+      'why.w2.title': '连接断开时',
+      'why.w2.text': 'WapiX 会以退避方式自动重连，您的系统也会收到 Webhook。号码离线时，队列中的消息会等待，而不是白白耗掉重试次数。',
+      'why.w3.title': '消息发送失败时',
+      'why.w3.text': '日志保留每条消息的失败原因。可以在控制台重试，或把失败的 Webhook 投递重新发到您的服务器。',
+      'why.card.title': 'API 参考',
+      'why.card.text': '每个端点都有说明和可在页面上直接试的示例。English、हिन्दी 和 中文。',
+      'why.card.link': '打开参考 →',
+      'how.title': '连接号码',
+      'how.s1.title': '连接号码',
+      'how.s1.text': '在控制台创建实例，然后用手机扫描二维码或输入配对码。号码作为配套设备连接，就像 WhatsApp Web 一样。',
+      'how.s2.title': '创建 API 密钥',
+      'how.s2.text': '在控制台创建密钥并放入您的软件。密钥可以只限于一个号码，还能看到每个密钥最后一次使用的时间。',
+      'how.s3.title': '发送，并接收动态',
+      'how.s3.text': '向 API 提交消息，它会经队列发出。设置 Webhook URL，回复和状态动态一发生就到达您的服务器。',
+      'plans.title': '每个套餐功能相同',
+      'plans.sub': '区别只在于可连接的号码数量。价格即将公布 — 在控制台创建账户即可开始。',
+      'plans.colPlan': '套餐', 'plans.colNumbers': '可连接号码', 'plans.colIncluded': '包含',
+      'plans.included': 'REST API 与 Webhook、Virtual WhatsApp 聊天、媒体、群组、状态、Special Features 批量发送、消息日志与用量',
+      'plans.more': '需要超过 20 个号码？写信至 <a href="mailto:88task@win777.sbs">88task@win777.sbs</a>，我们会为您的账户设置自定义上限。',
+      'faq.title': '连接之前常被问到的问题',
+      'faq.q1': '这是官方 WhatsApp Business API 吗？',
+      'faq.a1': '不是。WapiX 把您现有的号码作为配套设备连接，就像 WhatsApp Web 一样。这样不需要模板审批，您的普通号码也能继续使用 — 但也带有下文说明的封禁风险。如果您需要官方平台，请改用 Meta Business Solution Provider。',
+      'faq.q2': '手机需要一直在线吗？',
+      'faq.a2': '不需要为每条消息在线 — 连接的会话运行在服务器上。WhatsApp 仍希望主手机不时上线，所以请保持手机活跃，不要让号码几周不用。',
+      'faq.q3': '不用 API 也能看聊天并回复吗？',
+      'faq.a3': '可以。控制台里的 Virtual WhatsApp 会显示您的聊天，并可用文本、图片、文档和语音回复。聊天从号码连接时开始，旧历史不会被拉进来。',
+      'faq.q4': '可以在自己的服务器上运行 WapiX 吗？',
+      'faq.a4': '可以，用 Docker 加您自己的 PostgreSQL 数据库。自托管时消息数据留在您的机器上；不想运行服务器的话，也可以使用托管服务。',
+      'faq.q5': '价格是多少？',
+      'faq.a5': '价格即将公布。套餐区别只在于可连接的号码数量 — 1、5 或 20，超过可设自定义上限。需要更大的规模请写信至 88task@win777.sbs。',
+      'warning': '<strong>封禁风险。</strong>WapiX 不运行在 WhatsApp 官方 Business Platform 上；它将号码作为配套设备连接。WhatsApp 规则禁止群发/自动消息，使用非官方应用连接有被临时或永久封禁的警告。<strong>WhatsApp 可随时限制或封禁任何号码，这不在我们掌控之中。</strong>我们保护会话免受技术故障影响，被限制时清晰显示原因 — 但我们不承诺永不封禁。请只向已同意接收消息的人发送。',
+      'footer.product': '产品',
+      'footer.about': '为您的软件提供的 WhatsApp 网关：REST API、Webhook 和控制台。',
+      'footer.dashboard': '控制台', 'footer.legal': '法律'
+    }
+  };
+  var TAGS = { en: 'en', hi: 'hi', zh: 'zh-CN' };
+  var LABELS = { en: 'English', hi: 'हिन्दी', zh: '中文' };
+  function detect() {
+    try {
+      var saved = localStorage.getItem('wapix_lang');
+      if (saved === 'en' || saved === 'hi' || saved === 'zh') return saved;
+    } catch (e) {}
+    var nav = (navigator.language || '').toLowerCase();
+    if (nav.indexOf('zh') === 0) return 'zh';
+    if (nav.indexOf('hi') === 0) return 'hi';
+    return 'en';
+  }
+  function apply(lang) {
+    var dict = DICT[lang] || DICT.en;
+    document.documentElement.lang = TAGS[lang] || 'en';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var text = dict[el.getAttribute('data-i18n')];
+      if (text) el.textContent = text;
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      var html = dict[el.getAttribute('data-i18n-html')];
+      if (html) el.innerHTML = html;
+    });
+    var label = document.getElementById('langBtnLabel');
+    if (label) label.textContent = LABELS[lang] || LABELS.en;
+    document.querySelectorAll('.lang-opt').forEach(function (opt) {
+      opt.setAttribute('aria-selected', opt.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+  }
+  var menu = document.getElementById('langMenu');
+  var btn = document.getElementById('langBtn');
+  function closeMenu() {
+    if (menu) menu.classList.remove('open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  if (menu && btn) {
+    btn.addEventListener('click', function () {
+      var isOpen = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    menu.querySelectorAll('.lang-opt').forEach(function (opt) {
+      opt.addEventListener('click', function () {
+        var lang = opt.getAttribute('data-lang');
+        try { localStorage.setItem('wapix_lang', lang); } catch (e) {}
+        apply(lang);
+        closeMenu();
+      });
+    });
+    document.addEventListener('pointerdown', function (event) {
+      if (!menu.contains(event.target)) closeMenu();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeMenu();
+    });
+  }
+  apply(detect());
+})();
+</script>
+<script>
+/* Press effect on buttons, matching the dashboard. */
+(function () {
+  document.addEventListener('pointerdown', function (event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    var host = event.target.closest ? event.target.closest('.btn, .lang-btn, .lang-opt') : null;
+    if (!host) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    host.classList.add('wx-pressed');
+    var release = function () { host.classList.remove('wx-pressed'); };
+    window.addEventListener('pointerup', release, { once: true });
+    window.addEventListener('pointercancel', release, { once: true });
+    host.addEventListener('pointerleave', release, { once: true });
+    var rect = host.getBoundingClientRect();
+    var size = Math.max(rect.width, rect.height) * 2.2;
+    var ripple = document.createElement('span');
+    ripple.className = 'wx-ripple';
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left = (event.clientX - rect.left - size / 2) + 'px';
+    ripple.style.top = (event.clientY - rect.top - size / 2) + 'px';
+    host.appendChild(ripple);
+    window.setTimeout(function () { ripple.remove(); }, 560);
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — WapiX</title>
+<meta name="description" content="How 88Task Technology Private Limited handles data for WapiX, the WhatsApp automation gateway.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="legal.css?v=6">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="/"><span class="logo-text"><img class="logo-img" src="../logo.png" alt="WapiX"><span class="logo-tag">WhatsApp Gateway</span></span></a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/dashboard">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>Privacy Policy</h1>
+    <p class="updated">Last updated: 16 December 2026</p>
+    <div class="summary" lang="hi"><strong>सारांश (हिन्दी):</strong> हम खाता, लिंक नंबर, संदेश लॉग और वेबहुक सेटिंग रखते हैं ताकि सेवा चल सके। आपका डेटा बेचा नहीं जाता। क्या रखा जाता है और कैसे हटाएँ, यह नीचे अंग्रेज़ी पाठ में है।
+      पूरा पाठ नीचे अंग्रेज़ी में है; सारांश सिर्फ़ समझने के लिए है, किसी अंतर पर अंग्रेज़ी पाठ ही मान्य होगा।</div>
+    <div class="summary" lang="zh"><strong>摘要（中文）：</strong>我们保存账户、已连接号码、消息日志和 Webhook 设置，以使服务能够运行。我们不出售您的数据。保存哪些数据、如何删除，见下方英文全文。
+      完整文本为下方英文版；摘要仅供理解，如有出入以英文版为准。</div>
+
+    <p>WapiX is operated by <strong>88Task Technology Private Limited</strong> ("we", "us", "our").
+       This policy explains what data we collect when you use WapiX, why we collect it, and the
+       choices you have. It applies to our hosted service and this website. If you run WapiX on
+       your own server under a self-host licence, your data stays on your server and this policy
+       covers only the information you share with us directly, such as billing and support details.</p>
+
+    <h2>What WapiX is</h2>
+    <p>WapiX is a WhatsApp automation gateway. It links your WhatsApp number as a companion device
+       (by QR code or pairing code) and lets your own software send and receive messages through a
+       REST API and webhooks. WapiX is not part of WhatsApp or Meta, and it does not use the
+       official WhatsApp Business Platform. Please also read our
+       <a href="disclaimer.html">Disclaimer</a>.</p>
+
+    <h2>Data we collect</h2>
+    <ul>
+      <li><strong>Account data</strong> — your name (or shop/company name if you give that), email
+          address, plan, instance limit, and subscription status and dates.</li>
+      <li><strong>Password</strong> — stored only as a bcrypt hash. We never store or see your
+          password itself, and we cannot recover it for you.</li>
+      <li><strong>Login sessions</strong> — when you log in, we issue a session token. Our database
+          keeps only a hash of that token, with its expiry time. Your browser keeps the token
+          itself, as described in our <a href="cookie-policy.html">Cookie Policy</a>.</li>
+      <li><strong>Linked-number session data</strong> — when you link a number, WhatsApp issues
+          cryptographic session keys for that companion device. We store those keys in our database
+          so your instance stays connected across restarts, together with the companion-device data
+          WhatsApp's protocol needs to operate (for example contact and group identifiers). Whoever
+          holds these keys can act as that companion device, so we treat them as secrets: they are
+          never shown in the dashboard, never included in API responses, and access is limited to
+          the service itself.</li>
+      <li><strong>Message records, including message text</strong> — for every message you send
+          through the API, we store a record in our database: the instance, the recipient number
+          (or group ID), <strong>the message text, or the caption for media messages</strong>, the
+          media type and media URL or file name where applicable, the time, the status (queued,
+          sending, sent, or failed with a reason), and WhatsApp's message ID once sent.
+          <strong>The text or caption stays in that record after the message is sent or fails; it
+          is not automatically deleted.</strong> It is deleted when you delete the instance, as
+          described under "Retention and deletion" below. If you upload a media file for sending,
+          the uploaded file itself is removed from our server after the sending attempt; the
+          message record (including its caption and file name) remains as described above.</li>
+      <li><strong>Incoming messages</strong> — a message that arrives on your linked number is
+          passed to the webhook URL you configured, with the sender's number and the message text.
+          We do not store incoming message text in our message records.</li>
+      <li><strong>API keys</strong> — stored only as a one-way hash, with a short prefix so you can
+          recognise the key in the dashboard. We cannot see or recover your key after it is shown
+          to you once.</li>
+      <li><strong>Webhook settings</strong> — your webhook URL and, if you set one, your webhook
+          secret. The secret is stored in our database <strong>in plain text</strong>, because the
+          server needs it to sign every event it sends you. It is never shown back in the dashboard
+          or API (only whether a secret is set), but anyone with access to the database could read
+          it — please use a secret that you do not use anywhere else.</li>
+      <li><strong>Technical logs</strong> — connection events, disconnect reasons, and error logs
+          needed to run the service and answer support questions.</li>
+      <li><strong>Billing data</strong> — WapiX has no online payment gateway today: there is no
+          checkout in the dashboard, and we do not collect or store card or bank details. Plans
+          are activated directly with us. If we add online payment later, we will update this
+          policy before it goes live and name the payment provider then.</li>
+    </ul>
+
+    <h2>Message content</h2>
+    <p>WhatsApp messages are end-to-end encrypted between the sending and receiving devices.
+       When a message passes through your linked instance, our server relays it to or from your
+       software through the API and webhook you configured. We do not read, mine, sell, or use
+       message content for advertising. Please note the record-keeping described above, however:
+       the text or caption of messages you send through the API is stored in our database as part
+       of the message record, and stays there until the instance is deleted. If a message is
+       sensitive, keep that in mind before sending it through the API.</p>
+
+    <h2>Session checkpoint export</h2>
+    <p>The dashboard lets you export an instance's linked session as a checkpoint file, locked
+       with a passphrase you choose, and import such a file into an instance. The exported file
+       contains the session keys described above in encrypted form: anyone who has both the file
+       and its passphrase can restore that linked identity, so guard both like a password, and
+       keep them in separate places. We do not keep a copy of your exported file or your
+       passphrase, and we cannot recover either for you.</p>
+
+    <h2>Why we use this data</h2>
+    <ul>
+      <li>To run your instances and deliver messages you ask us to send.</li>
+      <li>To show connection health, restrictions, and disconnect reasons in your dashboard.</li>
+      <li>To secure accounts, enforce plan limits, and prevent abuse of the service.</li>
+      <li>To bill you, and to contact you about your account, outages, or policy changes.</li>
+    </ul>
+
+    <h2>Sharing</h2>
+    <p>We do not sell personal data. We share data only with the providers needed to run the
+       hosted service — such as our hosting provider — and only to the extent they need it.
+       Messages you send are, of course, delivered to WhatsApp's servers and to the recipients
+       you choose; WhatsApp's own privacy policy applies to that processing. Incoming messages
+       and events are sent to the webhook URL you configured, which is your own server. We may
+       disclose data if required by law or a valid legal order.</p>
+
+    <h2>Retention and deletion</h2>
+    <p>Session keys and message records are kept while your instance exists. When you delete
+       (close) an instance in the dashboard, its session data, message records — including stored
+       message text and captions — webhook settings, instance-bound API keys, and disconnect logs
+       are deleted from our database. Logging an instance out unlinks the number and clears its
+       session, but the slot and its message records remain until you delete the instance. You
+       can also unlink WapiX at any time from WhatsApp itself (Settings → Linked devices), which
+       ends the session on WhatsApp's side immediately. To delete your whole account, write to
+       us at the address below; account and billing records are then kept only as long as
+       required for accounting and legal purposes. Deleting data from our live database does not
+       delete checkpoint files you exported, or copies already delivered to your webhook server
+       or to message recipients.</p>
+
+    <h2>Your rights</h2>
+    <p>You may ask us to access, correct, export, or delete the personal data we hold about you,
+       subject to legal retention duties. Write to us at the address below and we will respond
+       within a reasonable time.</p>
+
+    <h2>Security</h2>
+    <p>We use access controls, hashed passwords, API keys and login-session tokens, signed
+       webhooks, and encrypted transport (HTTPS) for the dashboard and API. Two things are
+       deliberately not hashed, as explained above: linked-session keys, which the service needs
+       in usable form to stay connected, and webhook secrets, which it needs to sign events. No
+       system is perfectly secure; if you believe your account or API key has been compromised,
+       revoke the key in the dashboard and tell us at once.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>We may update this policy as the service changes. The date at the top shows the latest
+       version. Material changes are announced with a banner in the dashboard; we do not
+       currently send email announcements, so please check this page and the dashboard.</p>
+
+    <h2>Contact</h2>
+    <p>88Task Technology Private Limited<br>
+       Email: 88task@win777.sbs<br>
+       Address: Near 412 Sector, Mathili, Malkangiri, Odisha 764044, India</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="privacy-policy.html">Privacy Policy</a> ·
+      <a href="terms.html">Terms and Conditions</a> ·
+      <a href="cookie-policy.html">Cookie Policy</a> ·
+      <a href="refund-policy.html">Refund &amp; Cancellation</a> ·
+      <a href="acceptable-use.html">Acceptable Use</a> ·
+      <a href="disclaimer.html">Disclaimer</a>
+    </div>
+    WapiX — WhatsApp Automation Gateway · 88Task Technology Private Limited
+  </div>
+</footer>
+</body>
+</html>

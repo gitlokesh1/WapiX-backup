@@ -1,0 +1,44 @@
+# Run WapiX on your own server.
+# Copy .env.example to .env, fill in real values, then:
+#   docker compose up -d --build
+# Landing: http://<server>:8080/   Dashboard: http://<server>:8080/dashboard
+
+services:
+  wapix:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${WAPIX_PORT:-8080}:8080"
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-wapix}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in .env}@db:5432/${POSTGRES_DB:-wapix}?sslmode=disable
+      WAPIX_ADMIN_KEY: ${WAPIX_ADMIN_KEY:?WAPIX_ADMIN_KEY is required in .env}
+      WAPIX_DEFAULT_CUSTOMER_ID: ${WAPIX_DEFAULT_CUSTOMER_ID:-}
+      WAPIX_SEND_INTERVAL_MS: ${WAPIX_SEND_INTERVAL_MS:-3000}
+      WAPIX_ADMIN_PATH: ${WAPIX_ADMIN_PATH:-}
+      WAPIX_ADMIN_EMAIL: ${WAPIX_ADMIN_EMAIL:-}
+      WAPIX_ADMIN_PASSWORD: ${WAPIX_ADMIN_PASSWORD:-}
+      WAPIX_HEALTH_INTERVAL_SEC: ${WAPIX_HEALTH_INTERVAL_SEC:-60}
+    volumes:
+      - wapix-data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wapix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-wapix}
+    volumes:
+      - wapix-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wapix} -d ${POSTGRES_DB:-wapix}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  wapix-data:
+  wapix-db:

@@ -1,0 +1,77 @@
+# WapiX — Render Blueprint
+# Render dashboard: New > Blueprint > gitlokesh1/WapiX repo chunein,
+# Render ye file padhkar database + web service khud bana dega.
+#
+# Dhyaan dein (free plan ki seema):
+# - Free web service 15 minute khaali rehne par so jaata hai; jagte samay
+#   WhatsApp session dobara judte hain. Lagataar chalu rakhne ke liye
+#   paid instance lagega.
+# - Free PostgreSQL 30 din me khatm ho jaata hai; uske baad paid plan
+#   ya naya database lagega.
+# - Pehli baar chalne par log me default customer ki ID aur API key
+#   EK BAAR dikhegi. Customer ID ko WAPIX_DEFAULT_CUSTOMER_ID env me
+#   daal dein taaki restart par wahi customer bana rahe.
+
+databases:
+  - name: wapix-db
+    plan: free
+    region: singapore
+    databaseName: wapix
+    user: wapix
+
+services:
+  - type: web
+    name: wapix
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      # Database ka pata Render khud jod dega.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wapix-db
+          property: connectionString
+      # Admin key Render khud bana dega; gupt URL wale admin page
+      # par yehi key lagegi (service ke Environment hisse me
+      # dikhegi). Aam login page par ye key nahi chalti.
+      - key: WAPIX_ADMIN_KEY
+        generateValue: true
+      # Render proxy ke peeche hai — X-Forwarded-For se asal grahak
+      # IP milega, warna signup/login rate limit sabke liye saajha
+      # (ek hi proxy IP) ho jayega.
+      - key: WAPIX_TRUST_PROXY
+        value: "1"
+      # Link click ginne ke liye public pata ({{link}} redirect).
+      - key: WAPIX_PUBLIC_URL
+        value: "https://wapix.onrender.com"
+      # Admin login ka gupt URL hissa: Render dashboard me service
+      # ke Environment hisse me haath se bharein — apna gupt shabd
+      # (kam se kam 6 akshar, sirf a-z 0-9 -), sirf aap jaanein. Admin login sirf
+      # https://<service>/<ye-shabd> par khulega. Na bharein to
+      # har boot par naya gupt raasta banta hai aur sirf Logs me
+      # dikhta hai.
+      # - key: WAPIX_ADMIN_PATH
+      #   sync: false
+      # Admin login (Charan 6): ye dono haath se bharein to gupt
+      # URL par email+password wala admin login ban jayega. Na
+      # bharein to gupt URL par admin key wala raasta chalega.
+      # - key: WAPIX_ADMIN_EMAIL
+      #   sync: false
+      # - key: WAPIX_ADMIN_PASSWORD
+      #   sync: false
+      # Google login ("Continue with Google"): Google Cloud
+      # Console me Web OAuth Client banakar ye dono haath se
+      # bharein. Authorized redirect URI:
+      # https://wapix.onrender.com/api/v1/auth/google/callback
+      # Na bharein to login page par Google button dikhega hi nahi.
+      # - key: GOOGLE_CLIENT_ID
+      #   sync: false
+      # - key: GOOGLE_CLIENT_SECRET
+      #   sync: false
+      # Baaki sab default par chalta hai:
+      # PORT Render deta hai, server usi par sunta hai.
+      # WAPIX_SEND_INTERVAL_MS default 3000,
+      # WAPIX_HEALTH_INTERVAL_SEC default 60.
